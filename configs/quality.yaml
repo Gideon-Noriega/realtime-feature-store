@@ -1,0 +1,51 @@
+# Quality Framework Configuration
+# ---------------------------------
+
+quality:
+  check_interval_seconds: 60
+  alert_webhook_url: ${QUALITY_ALERT_WEBHOOK_URL:-}
+
+  # Global thresholds
+  thresholds:
+    completeness_min: 0.95
+    validity_min: 0.98
+    freshness_max_age_seconds: 3600
+    anomaly_rate_max: 0.05
+    drift_psi_threshold: 0.2
+    drift_significance_level: 0.05
+
+  # Profiling
+  profiler:
+    enabled: true
+    sample_size: 10000
+    schedule: "*/5 * * * *"  # every 5 minutes
+
+  # Freshness SLAs
+  freshness_slas:
+    customer_transaction_features:
+      max_age_seconds: 300
+      warning_threshold_seconds: 180
+    transaction_features:
+      max_age_seconds: 60
+      warning_threshold_seconds: 30
+    merchant_features:
+      max_age_seconds: 600
+      warning_threshold_seconds: 300
+
+  # Anomaly Detection
+  anomaly_detection:
+    method: zscore
+    zscore_threshold: 3.0
+    iqr_multiplier: 1.5
+    baseline_window_days: 7
+
+  # Alerting
+  alerts:
+    channels:
+      - type: log
+        level: warning
+      - type: webhook
+        url: ${QUALITY_ALERT_WEBHOOK_URL:-}
+    escalation:
+      warning_count_threshold: 5
+      critical_immediate: true

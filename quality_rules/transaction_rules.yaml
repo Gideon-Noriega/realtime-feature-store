@@ -1,0 +1,49 @@
+# Quality Rules for Transaction Features
+# ----------------------------------------
+
+feature_view: transaction_features
+entity: transaction
+
+expectations:
+  - column: amount
+    type: in_range
+    parameters:
+      min: 0.01
+      max: 500000
+    severity: error
+    description: "Transaction amount must be positive and below 500K"
+
+  - column: amount_to_avg_ratio
+    type: in_range
+    parameters:
+      min: 0
+      max: 100
+    severity: warning
+    description: "Amount to average ratio should not exceed 100x"
+
+  - column: time_of_day_hour
+    type: in_range
+    parameters:
+      min: 0
+      max: 23
+    severity: error
+    description: "Hour must be valid (0-23)"
+
+  - column: channel_risk_score
+    type: in_range
+    parameters:
+      min: 0
+      max: 1
+    severity: error
+    description: "Risk score must be between 0 and 1"
+
+schema:
+  amount: float
+  is_international: bool
+  is_high_risk_mcc: bool
+  amount_to_avg_ratio: float
+  time_of_day_hour: int
+  is_weekend: bool
+  channel_risk_score: float
+
+nullable_fields: []

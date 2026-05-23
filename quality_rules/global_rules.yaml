@@ -1,0 +1,43 @@
+# Global Quality Rules
+# --------------------
+# These rules apply to all feature views unless overridden.
+
+global_rules:
+  # Completeness: no feature should have > 5% nulls
+  max_null_rate: 0.05
+
+  # Freshness: features should update at least every hour
+  max_staleness_seconds: 3600
+
+  # Schema: all features must pass type validation
+  enforce_schema: true
+
+  # Anomaly: alert if anomaly rate exceeds threshold
+  max_anomaly_rate: 0.05
+
+  # Drift: alert if PSI exceeds threshold
+  max_drift_psi: 0.2
+
+monitoring:
+  # How often to run quality checks
+  check_interval_seconds: 60
+
+  # Retention for quality history
+  history_retention_days: 30
+
+  # Sampling for large datasets
+  sample_size: 10000
+  sampling_method: random
+
+alerting:
+  # Minimum severity to trigger alerts
+  min_severity: warning
+
+  # Cool-down period between duplicate alerts
+  cooldown_seconds: 300
+
+  # Channels
+  channels:
+    - type: log
+    - type: webhook
+      url: ${QUALITY_ALERT_WEBHOOK_URL:-}

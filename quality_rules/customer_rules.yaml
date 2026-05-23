@@ -1,0 +1,62 @@
+# Quality Rules for Customer Features
+# ------------------------------------
+
+feature_view: customer_transaction_features
+entity: customer
+
+expectations:
+  - column: txn_count_1h
+    type: in_range
+    parameters:
+      min: 0
+      max: 1000
+    severity: error
+    description: "Transaction count should be between 0 and 1000"
+
+  - column: txn_amount_sum_1h
+    type: in_range
+    parameters:
+      min: 0
+      max: 1000000
+    severity: error
+    description: "Hourly amount sum should not exceed 1M"
+
+  - column: txn_amount_avg_1h
+    type: in_range
+    parameters:
+      min: 0
+      max: 100000
+    severity: warning
+    description: "Average transaction amount should be reasonable"
+
+  - column: amount_zscore
+    type: in_range
+    parameters:
+      min: -10
+      max: 10
+    severity: warning
+    description: "Z-score should be within reasonable bounds"
+
+  - column: seconds_since_last_txn
+    type: in_range
+    parameters:
+      min: 0
+      max: 86400
+    severity: info
+    description: "Time since last transaction within 24h"
+
+schema:
+  txn_count_1m: int
+  txn_count_5m: int
+  txn_count_1h: int
+  txn_count_24h: int
+  txn_amount_sum_1h: float
+  txn_amount_avg_1h: float
+  txn_amount_max_1h: float
+  seconds_since_last_txn: float
+  amount_zscore: float
+  unique_merchants_1h: int
+
+nullable_fields:
+  - seconds_since_last_txn
+  - amount_zscore

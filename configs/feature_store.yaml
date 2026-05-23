@@ -1,0 +1,69 @@
+# Feature Store Configuration
+# ---------------------------
+
+project: realtime-feature-store
+version: "0.1.0"
+
+# Online Store (Redis)
+online_store:
+  type: redis
+  connection_url: ${REDIS_URL:-redis://localhost:6379}
+  key_prefix: fs
+  default_ttl_seconds: 86400
+  max_connections: 50
+  socket_timeout: 0.5
+
+# Offline Store (Parquet)
+offline_store:
+  type: parquet
+  base_path: ${OFFLINE_STORE_PATH:-/data/offline_store}
+  file_format: parquet
+  partition_by: date
+
+# Registry (PostgreSQL)
+registry:
+  type: postgresql
+  connection_url: ${DATABASE_URL:-postgresql://feature_store:feature_store_dev@localhost:5432/feature_registry}
+  pool_size: 10
+
+# Streaming Engine (Spark)
+streaming:
+  bootstrap_servers: ${KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}
+  checkpoint_location: /tmp/feature-store-checkpoints
+  trigger_interval: "10 seconds"
+  max_offsets_per_trigger: 10000
+
+# Batch Engine
+batch:
+  output_path: /data/offline_store
+  parallelism: 200
+  shuffle_partitions: 200
+
+# API
+api:
+  host: 0.0.0.0
+  port: 8000
+  workers: 4
+
+# Feature Views
+feature_views:
+  - name: customer_transaction_features
+    entities: [customer]
+    source: transaction_events
+    ttl_seconds: 3600
+    online: true
+    offline: true
+
+  - name: transaction_features
+    entities: [transaction]
+    source: transaction_events
+    ttl_seconds: 1800
+    online: true
+    offline: true
+
+  - name: merchant_features
+    entities: [merchant]
+    source: transaction_events
+    ttl_seconds: 3600
+    online: true
+    offline: true
